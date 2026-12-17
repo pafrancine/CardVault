@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block pageTitle %}My vault{% endblock %}
+
+{% block accountLink %}active{% endblock %}
+
+{% block main %}
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div>
+            <h2 class="h3 mb-1">My vault</h2>
+            <p class="text-secondary mb-0">
+                Signed in as <strong>{{ currentUser.username }}</strong> ({{ currentUser.email }}) &middot; {{ currentUser.role.label }}
+            </p>
+        </div>
+        <a class="btn btn-primary" href="{{ path('binder-create') }}">+ New binder</a>
+    </div>
+
+    <ul class="list-unstyled row row-cols-2 row-cols-md-4 g-3 mb-4" aria-label="My totals">
+        <li><div class="card border-0 shadow-sm text-center p-3"><span class="h4 mb-0">{{ binders|length }}</span><span class="small text-secondary">binders</span></div></li>
+        <li><div class="card border-0 shadow-sm text-center p-3"><span class="h4 mb-0">{{ totals.cards }}</span><span class="small text-secondary">card entries</span></div></li>
+        <li><div class="card border-0 shadow-sm text-center p-3"><span class="h4 mb-0">{{ totals.copies }}</span><span class="small text-secondary">copies</span></div></li>
+        <li><div class="card border-0 shadow-sm text-center p-3"><span class="h4 mb-0 money">${{ totals.value|number_format(2) }}</span><span class="small text-secondary">collection value</span></div></li>
+    </ul>
+
+    {% if binders is empty %}
+        <p class="text-secondary">You have no binders yet. <a href="{{ path('binder-create') }}">Create your first one.</a></p>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle bg-white shadow-sm">
+                <thead>
+                    <tr>
+                        <th scope="col">Binder</th>
+                        <th scope="col" class="text-end">Cards</th>
+                        <th scope="col" class="text-end">Copies</th>
+                        <th scope="col" class="text-end">Value</th>
+                        <th scope="col">Updated</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for binder in binders %}
+                        <tr>
+                            <td>
+                                <a class="fw-semibold text-decoration-none" href="{{ path('binder', {id: binder.id}) }}">{{ binder.title }}</a>
+                                {% if binder.description is not null %}
+                                    <div class="small text-secondary">{{ binder.description|length > 90 ? binder.description|slice(0, 90) ~ '…' : binder.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">{{ binder.cardCount }}</td>
+                            <td class="text-end">{{ binder.totalQuantity }}</td>
+                            <td class="text-end money">${{ binder.totalValue|number_format(2) }}</td>
+                            <td class="text-secondary">{{ binder.updatedAt|date('M j, Y') }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-dark" href="{{ path('card-create', {id: binder.id}) }}">+ Card</a>
+                                <a class="btn btn-sm btn-outline-dark" href="{{ path('binder-edit', {id: binder.id}) }}">Edit</a>
+                                <form action="{{ path('binder-delete', {id: binder.id}) }}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete “{{ binder.title|e('js') }}” and all {{ binder.cardCount }} of its cards? This cannot be undone.');">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

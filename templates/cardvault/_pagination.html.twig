@@ -1,0 +1,27 @@
+{# expects: paginator, label (plural noun), action, parameters (query values to keep) #}
+{% if paginator.needsPagination %}
+    <nav class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4" aria-label="{{ label }} pages">
+        <span class="text-secondary small">
+            Showing {{ paginator.firstItem }}&ndash;{{ paginator.lastItem }} of {{ paginator.total }} {{ label }}
+        </span>
+        <ul class="pagination mb-0">
+            <li class="page-item {{ paginator.hasPrevious ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ paginator.hasPrevious ? path(action, parameters|merge({page: paginator.page - 1})) : '#' }}" rel="prev">&laquo; Prev</a>
+            </li>
+            {% for number in paginator.window %}
+                {% if number is null %}
+                    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                {% elseif number == paginator.page %}
+                    <li class="page-item active" aria-current="page"><span class="page-link">{{ number }}</span></li>
+                {% else %}
+                    <li class="page-item"><a class="page-link" href="{{ path(action, parameters|merge({page: number})) }}">{{ number }}</a></li>
+                {% endif %}
+            {% endfor %}
+            <li class="page-item {{ paginator.hasNext ? '' : 'disabled' }}">
+                <a class="page-link" href="{{ paginator.hasNext ? path(action, parameters|merge({page: paginator.page + 1})) : '#' }}" rel="next">Next &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+{% elseif paginator.total > 0 %}
+    <p class="text-secondary small mt-3">{{ paginator.total }} {{ paginator.total == 1 ? label|trim('s', 'right') : label }}</p>
+{% endif %}

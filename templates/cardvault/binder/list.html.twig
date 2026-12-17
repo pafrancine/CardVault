@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block pageTitle %}Browse binders{% endblock %}
+
+{% block bindersLink %}active{% endblock %}
+
+{% block main %}
+    {% set query = { q: keyword, set: set, sort: ordering.key } %}
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h2 class="h3 mb-0">Browse binders</h2>
+        {% if currentUser is not null %}
+            <a class="btn btn-primary" href="{{ path('binder-create') }}">+ New binder</a>
+        {% endif %}
+    </div>
+
+    <form action="index.php" method="get" class="card border-0 shadow-sm mb-4" role="search">
+        <div class="card-body row g-3 align-items-end">
+            <input type="hidden" name="action" value="binders">
+            <div class="col-md-5">
+                <label for="q" class="form-label">Search</label>
+                <input id="q" name="q" type="search" class="form-control" value="{{ keyword }}" maxlength="100"
+                       placeholder="Binder title, card name or set…">
+            </div>
+            <div class="col-md-3">
+                <label for="set" class="form-label">Set</label>
+                <input id="set" name="set" type="text" class="form-control" list="set-options" value="{{ set }}" maxlength="100" placeholder="e.g. MH3">
+                <datalist id="set-options">
+                    {% for s in sets %}<option value="{{ s.set_code }}">{{ s.set_name }}</option>{% endfor %}
+                </datalist>
+            </div>
+            <div class="col-md-2">
+                <label for="sort" class="form-label">Sort by</label>
+                <select id="sort" name="sort" class="form-select">
+                    {% for option in orderings %}
+                        <option value="{{ option.key }}"{% if option.key == ordering.key %} selected{% endif %}>{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
+                {% if keyword != '' or set != '' or ordering.key != 'newest' %}
+                    <a class="btn btn-outline-secondary" href="{{ path('binders') }}">Reset</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    {% if keyword != '' or set != '' %}
+        <p class="text-secondary">
+            Showing binders
+            {% if keyword != '' %}matching <strong>“{{ keyword }}”</strong>{% endif %}
+            {% if set != '' %}{{ keyword != '' ? 'and' : '' }} containing cards from <strong>{{ set|upper }}</strong>{% endif %}.
+        </p>
+    {% endif %}
+
+    {% if binders is empty %}
+        <p class="text-secondary">No binders matched. Try a different search, or <a href="{{ path('binders') }}">clear the filters</a>.</p>
+    {% else %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+            {% for binder in binders %}
+                <div class="col">{{ include('_binder_card.html.twig', { binder: binder }) }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {{ include('_pagination.html.twig', { paginator: paginator, label: 'binders', action: 'binders', parameters: query }) }}
+{% endblock %}

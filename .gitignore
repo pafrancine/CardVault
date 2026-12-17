@@ -1,0 +1,6 @@
+/vendor/
+/storage/logs/
+.vscode/launch.json
+/public/scratch/
+/.env
+/.servbay.config

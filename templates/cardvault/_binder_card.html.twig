@@ -1,0 +1,16 @@
+<article class="card binder-card shadow-sm h-100">
+    <div class="card-body d-flex flex-column">
+        <h3 class="h5 card-title mb-1">
+            <a class="text-decoration-none stretched-link" href="{{ path('binder', {id: binder.id}) }}">{{ binder.title }}</a>
+        </h3>
+        <p class="small text-secondary mb-2">by <strong>{{ binder.ownerName }}</strong> &middot; {{ binder.createdAt|date('M j, Y') }}</p>
+        {% if binder.description is not null %}
+            <p class="card-text small mb-3">{{ binder.description|length > 140 ? binder.description|slice(0, 140) ~ '…' : binder.description }}</p>
+        {% endif %}
+        <dl class="row row-cols-3 g-0 small mb-0 mt-auto text-center border-top pt-2">
+            <div><dt class="text-secondary fw-normal">Cards</dt><dd class="mb-0 fw-semibold">{{ binder.cardCount }}</dd></div>
+            <div><dt class="text-secondary fw-normal">Copies</dt><dd class="mb-0 fw-semibold">{{ binder.totalQuantity }}</dd></div>
+            <div><dt class="text-secondary fw-normal">Value</dt><dd class="mb-0 fw-semibold money">${{ binder.totalValue|number_format(2) }}</dd></div>
+        </dl>
+    </div>
+</article>

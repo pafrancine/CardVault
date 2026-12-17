@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block pageTitle %}Home{% endblock %}
+
+{% block homeLink %}active{% endblock %}
+
+{% block main %}
+    <div class="row g-4 align-items-center mb-5">
+        <div class="col-lg-7">
+            <h2 class="h3 mb-3">Track a Magic: The Gathering collection, binder by binder.</h2>
+            <p class="text-secondary">
+                Build binders, log each card's set, condition, quantity and price, and see what the whole
+                collection is worth. Anyone can browse and search; only you can change your own binders.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" href="{{ path('binders') }}">Browse binders</a>
+                {% if currentUser is not null %}
+                    <a class="btn btn-outline-dark" href="{{ path('binder-create') }}">Create a binder</a>
+                {% else %}
+                    <a class="btn btn-outline-dark" href="{{ path('register') }}">Create a free account</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <ul class="list-unstyled row row-cols-2 g-3 mb-0" aria-label="Vault statistics">
+                <li><div class="card border-0 shadow-sm text-center p-3"><span class="h3 mb-0">{{ stats.binders }}</span><span class="small text-secondary">binders</span></div></li>
+                <li><div class="card border-0 shadow-sm text-center p-3"><span class="h3 mb-0">{{ stats.cards }}</span><span class="small text-secondary">card entries</span></div></li>
+                <li><div class="card border-0 shadow-sm text-center p-3"><span class="h3 mb-0">{{ stats.copies }}</span><span class="small text-secondary">total copies</span></div></li>
+                <li><div class="card border-0 shadow-sm text-center p-3"><span class="h3 mb-0 money">${{ stats.value|number_format(2) }}</span><span class="small text-secondary">tracked value</span></div></li>
+            </ul>
+        </div>
+    </div>
+
+    <section class="mb-5">
+        <div class="d-flex align-items-baseline justify-content-between mb-3">
+            <h2 class="h4 mb-0">Newest binders</h2>
+            <a href="{{ path('binders', {sort: 'newest'}) }}">See all &rarr;</a>
+        </div>
+        {% if newest is empty %}
+            <p class="text-secondary">No binders yet. Be the first to <a href="{{ path('register') }}">register</a> and add one.</p>
+        {% else %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                {% for binder in newest %}
+                    <div class="col">{{ include('_binder_card.html.twig', { binder: binder }) }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    {% if valuable is not empty %}
+        <section>
+            <div class="d-flex align-items-baseline justify-content-between mb-3">
+                <h2 class="h4 mb-0">Most valuable binders</h2>
+                <a href="{{ path('binders', {sort: 'value'}) }}">Sort all by value &rarr;</a>
+            </div>
+            <ol class="list-group list-group-numbered">
+                {% for binder in valuable %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                        <span class="me-auto">
+                            <a href="{{ path('binder', {id: binder.id}) }}" class="fw-semibold text-decoration-none">{{ binder.title }}</a>
+                            <span class="text-secondary small">{{ binder.ownerName }} &middot; {{ binder.cardCount }} cards</span>
+                        </span>
+                        <span class="money fw-semibold">${{ binder.totalValue|number_format(2) }}</span>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endif %}
+{% endblock %}

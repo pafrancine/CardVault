@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block pageTitle %}{{ title }}{% endblock %}
+
+{% block main %}
+    <div class="row justify-content-center">
+        <div class="col-lg-6 text-center">
+            <p class="display-1 fw-bold text-secondary mb-0">{{ status }}</p>
+            <h2 class="h3 mb-3">{{ title }}</h2>
+            <p class="text-secondary">{{ message }}</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a class="btn btn-primary" href="{{ path('home') }}">Go home</a>
+                <a class="btn btn-outline-dark" href="{{ path('binders') }}">Browse binders</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

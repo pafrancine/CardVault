@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Card Vault, a Magic: The Gathering collection tracker.">
+    <title>Card Vault: {% block pageTitle %}Welcome{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background-color: #f4f3ee;
+        }
+
+        .site-header {
+            background: linear-gradient(135deg, #1f2430, #3b2f5c);
+        }
+
+        .site-header .brand-mark {
+            color: #f0c35a;
+        }
+
+        .binder-card {
+            border: 0;
+            transition: transform 150ms ease, box-shadow 150ms ease;
+        }
+
+        .binder-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important;
+        }
+
+        .money {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .set-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: .85em;
+            letter-spacing: .04em;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header text-white shadow-sm">
+        <div class="container py-4">
+            <h1 class="display-6 fw-bold mb-1"><span class="brand-mark" aria-hidden="true">&#9830;</span> Card Vault</h1>
+            <p class="lead mb-0 text-white-50">Every card, every binder, one vault.</p>
+        </div>
+    </header>
+
+    <nav class="navbar navbar-expand-md bg-white border-bottom sticky-top" aria-label="Card Vault navigation">
+        <div class="container">
+            <a class="navbar-brand d-md-none fw-semibold" href="{{ path('home') }}">Card Vault</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavigation">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% block homeLink %}{% endblock %}" href="{{ path('home') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% block bindersLink %}{% endblock %}" href="{{ path('binders') }}">Browse binders</a>
+                    </li>
+                    {% if currentUser is not null %}
+                        <li class="nav-item">
+                            <a class="nav-link {% block accountLink %}{% endblock %}" href="{{ path('account') }}">My vault</a>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 py-2 py-md-0">
+                    {% if currentUser is not null %}
+                        <a class="btn btn-primary btn-sm" href="{{ path('binder-create') }}">+ New binder</a>
+                        <span class="text-secondary small" title="{{ currentUser.email }}">
+                            {{ currentUser.username }}{% if currentUser.isAdmin %} <span class="badge text-bg-dark">admin</span>{% endif %}
+                        </span>
+                        <form action="{{ path('logout') }}" method="post" class="d-inline">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
+                        </form>
+                    {% else %}
+                        <a class="btn btn-outline-secondary btn-sm {% block loginLink %}{% endblock %}" href="{{ path('login') }}">Log in</a>
+                        <a class="btn btn-primary btn-sm" href="{{ path('register') }}">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 py-md-5">
+        {% if notice is not null %}
+            <div class="alert alert-success" role="status">{{ notice }}</div>
+        {% endif %}
+
+        {% block main %}{% endblock %}
+    </main>
+
+    <footer class="container py-4 text-center text-secondary small">
+        <p class="mb-0">&copy; {{ 'now'|date('Y') }} Card Vault &middot; CIS 334 final project &middot; <a class="link-secondary" href="{{ path('api-binders') }}">JSON API</a></p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

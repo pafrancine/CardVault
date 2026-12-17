@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block pageTitle %}{{ binder.title }}{% endblock %}
+
+{% block bindersLink %}active{% endblock %}
+
+{% block main %}
+    {% set query = { id: binder.id, cq: keyword, csort: sort.value } %}
+
+    <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('binders') }}">Binders</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ binder.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <h2 class="h3 mb-1">{{ binder.title }}</h2>
+            <p class="text-secondary mb-2">
+                Owned by <strong>{{ binder.ownerName }}</strong>
+                &middot; created {{ binder.createdAt|date('M j, Y') }}
+                {% if binder.updatedAt != binder.createdAt %}&middot; updated {{ binder.updatedAt|date('M j, Y') }}{% endif %}
+            </p>
+            {% if binder.description is not null %}<p class="mb-0">{{ binder.description|nl2br }}</p>{% endif %}
+        </div>
+        <div class="col-lg-4">
+            <dl class="row row-cols-3 g-0 text-center card border-0 shadow-sm py-3 mb-0">
+                <div><dt class="text-secondary fw-normal small">Cards</dt><dd class="h4 mb-0">{{ binder.cardCount }}</dd></div>
+                <div><dt class="text-secondary fw-normal small">Copies</dt><dd class="h4 mb-0">{{ binder.totalQuantity }}</dd></div>
+                <div><dt class="text-secondary fw-normal small">Value</dt><dd class="h4 mb-0 money">${{ binder.totalValue|number_format(2) }}</dd></div>
+            </dl>
+        </div>
+    </div>
+
+    {% if canEdit %}
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a class="btn btn-primary" href="{{ path('card-create', {id: binder.id}) }}">+ Add card</a>
+            <a class="btn btn-outline-dark" href="{{ path('binder-edit', {id: binder.id}) }}">Edit binder</a>
+            <form action="{{ path('binder-delete', {id: binder.id}) }}" method="post" class="d-inline"
+                  onsubmit="return confirm('Delete “{{ binder.title|e('js') }}” and all {{ binder.cardCount }} of its cards? This cannot be undone.');">
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <button type="submit" class="btn btn-outline-danger">Delete binder</button>
+            </form>
+        </div>
+    {% endif %}
+
+    <section>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <h3 class="h4 mb-0">Cards</h3>
+            <form action="index.php" method="get" class="d-flex flex-wrap gap-2" role="search">
+                <input type="hidden" name="action" value="binder">
+                <input type="hidden" name="id" value="{{ binder.id }}">
+                <input name="cq" type="search" class="form-control form-control-sm w-auto" value="{{ keyword }}" maxlength="100"
+                       placeholder="Find a card or set in this binder…" aria-label="Search cards">
+                <select name="csort" class="form-select form-select-sm w-auto" aria-label="Sort cards">
+                    {% for option in sorts %}
+                        <option value="{{ option.value }}"{% if option == sort %} selected{% endif %}>{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Go</button>
+                {% if keyword != '' or sort.value != 'name' %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('binder', {id: binder.id}) }}">Reset</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if cards is empty %}
+            <p class="text-secondary">
+                {% if keyword != '' %}
+                    No cards in this binder match “{{ keyword }}”.
+                {% elseif canEdit %}
+                    This binder is empty. <a href="{{ path('card-create', {id: binder.id}) }}">Add your first card.</a>
+                {% else %}
+                    This binder is empty.
+                {% endif %}
+            </p>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle bg-white shadow-sm">
+                    <thead>
+                        <tr>
+                            <th scope="col">Card</th>
+                            <th scope="col">Set</th>
+                            <th scope="col">Rarity</th>
+                            <th scope="col">Condition</th>
+                            <th scope="col" class="text-end">Qty</th>
+                            <th scope="col" class="text-end">Price</th>
+                            <th scope="col" class="text-end">Total</th>
+                            {% if canEdit %}<th scope="col" class="text-end">Actions</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for card in cards %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold">{{ card.name }}</span>
+                                    {% if card.isFoil %}<span class="badge rounded-pill text-bg-info" title="Foil">foil</span>{% endif %}
+                                    {% if card.notes is not null %}<div class="small text-secondary">{{ card.notes }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    <span class="set-code">{{ card.setCode }}</span>
+                                    {% if card.collectorNumber is not null %}<span class="text-secondary small">#{{ card.collectorNumber }}</span>{% endif %}
+                                    <div class="small text-secondary">{{ card.setName }}</div>
+                                </td>
+                                <td><span class="badge {{ card.rarity.badgeClass }}">{{ card.rarity.label }}</span></td>
+                                <td><abbr title="{{ card.condition.label }}">{{ card.condition.value }}</abbr></td>
+                                <td class="text-end">{{ card.quantity }}</td>
+                                <td class="text-end money">${{ card.price|number_format(2) }}</td>
+                                <td class="text-end money">${{ card.totalValue|number_format(2) }}</td>
+                                {% if canEdit %}
+                                    <td class="text-end text-nowrap">
+                                        <a class="btn btn-sm btn-outline-dark" href="{{ path('card-edit', {id: card.id}) }}">Edit</a>
+                                        <form action="{{ path('card-delete', {id: card.id}) }}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Remove {{ card.name|e('js') }} from this binder?');">
+                                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {{ include('_pagination.html.twig', { paginator: paginator, label: 'cards', action: 'binder', parameters: query }) }}
+    </section>
+{% endblock %}

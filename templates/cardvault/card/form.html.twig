@@ -1,0 +1,122 @@
+{% extends 'base.html.twig' %}
+
+{% set editing = card is not null %}
+
+{% block pageTitle %}{{ editing ? 'Edit ' ~ card.name : 'Add card' }}{% endblock %}
+
+{% block bindersLink %}active{% endblock %}
+
+{% block main %}
+    <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('binders') }}">Binders</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('binder', {id: binder.id}) }}">{{ binder.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ editing ? 'Edit card' : 'Add card' }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="h4 mb-4">{{ editing ? 'Edit card' : 'Add a card to ' ~ binder.title }}</h2>
+
+                    {% if errors is not empty %}
+                        <div class="alert alert-danger" role="alert">Please fix the highlighted fields. Everything you typed is still here.</div>
+                    {% endif %}
+
+                    <form action="{{ editing ? path('card-edit', {id: card.id}) : path('card-create', {id: binder.id}) }}" method="post" novalidate>
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Card name</label>
+                            <input id="name" name="name" type="text" class="form-control {{ errors.name is defined ? 'is-invalid' : '' }}"
+                                   value="{{ values.name|default('') }}" required maxlength="150" autofocus placeholder="e.g. Lightning Bolt">
+                            {% if errors.name is defined %}<div class="invalid-feedback">{{ errors.name }}</div>{% endif %}
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-3">
+                                <label for="set_code" class="form-label">Set code</label>
+                                <input id="set_code" name="set_code" type="text" class="form-control text-uppercase {{ errors.set_code is defined ? 'is-invalid' : '' }}"
+                                       list="set-codes" value="{{ values.set_code|default('') }}" required minlength="2" maxlength="10" pattern="[A-Za-z0-9]{2,10}" placeholder="MH3">
+                                <datalist id="set-codes">
+                                    {% for s in sets %}<option value="{{ s.set_code }}">{{ s.set_name }}</option>{% endfor %}
+                                </datalist>
+                                {% if errors.set_code is defined %}<div class="invalid-feedback">{{ errors.set_code }}</div>{% endif %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="set_name" class="form-label">Set name</label>
+                                <input id="set_name" name="set_name" type="text" class="form-control {{ errors.set_name is defined ? 'is-invalid' : '' }}"
+                                       value="{{ values.set_name|default('') }}" required maxlength="100" placeholder="Modern Horizons 3">
+                                {% if errors.set_name is defined %}<div class="invalid-feedback">{{ errors.set_name }}</div>{% endif %}
+                            </div>
+                            <div class="col-sm-3">
+                                <label for="collector_number" class="form-label">Collector # <span class="text-secondary">(opt.)</span></label>
+                                <input id="collector_number" name="collector_number" type="text" class="form-control {{ errors.collector_number is defined ? 'is-invalid' : '' }}"
+                                       value="{{ values.collector_number|default('') }}" maxlength="20" placeholder="123">
+                                {% if errors.collector_number is defined %}<div class="invalid-feedback">{{ errors.collector_number }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-4">
+                                <label for="rarity" class="form-label">Rarity</label>
+                                <select id="rarity" name="rarity" class="form-select {{ errors.rarity is defined ? 'is-invalid' : '' }}" required>
+                                    {% for option in rarities %}
+                                        <option value="{{ option.value }}"{% if option.value == values.rarity|default('') %} selected{% endif %}>{{ option.label }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if errors.rarity is defined %}<div class="invalid-feedback">{{ errors.rarity }}</div>{% endif %}
+                            </div>
+                            <div class="col-sm-5">
+                                <label for="card_condition" class="form-label">Condition</label>
+                                <select id="card_condition" name="card_condition" class="form-select {{ errors.card_condition is defined ? 'is-invalid' : '' }}" required>
+                                    {% for option in conditions %}
+                                        <option value="{{ option.value }}"{% if option.value == values.card_condition|default('') %} selected{% endif %}>{{ option.value }} &ndash; {{ option.label }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if errors.card_condition is defined %}<div class="invalid-feedback">{{ errors.card_condition }}</div>{% endif %}
+                            </div>
+                            <div class="col-sm-3 d-flex align-items-end">
+                                <div class="form-check mb-2">
+                                    <input id="is_foil" name="is_foil" type="checkbox" value="1" class="form-check-input"{% if values.is_foil|default('') == '1' %} checked{% endif %}>
+                                    <label for="is_foil" class="form-check-label">Foil</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-3">
+                                <label for="quantity" class="form-label">Quantity</label>
+                                <input id="quantity" name="quantity" type="number" class="form-control {{ errors.quantity is defined ? 'is-invalid' : '' }}"
+                                       value="{{ values.quantity|default('1') }}" required min="1" max="9999" step="1">
+                                {% if errors.quantity is defined %}<div class="invalid-feedback">{{ errors.quantity }}</div>{% endif %}
+                            </div>
+                            <div class="col-sm-3">
+                                <label for="price" class="form-label">Price each ($)</label>
+                                <input id="price" name="price" type="number" class="form-control {{ errors.price is defined ? 'is-invalid' : '' }}"
+                                       value="{{ values.price|default('') }}" required min="0" max="99999999" step="0.01" placeholder="0.00">
+                                {% if errors.price is defined %}<div class="invalid-feedback">{{ errors.price }}</div>{% endif %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="notes" class="form-label">Notes <span class="text-secondary">(optional)</span></label>
+                                <input id="notes" name="notes" type="text" class="form-control {{ errors.notes is defined ? 'is-invalid' : '' }}"
+                                       value="{{ values.notes|default('') }}" maxlength="255" placeholder="Signed, misprint, for trade…">
+                                {% if errors.notes is defined %}<div class="invalid-feedback">{{ errors.notes }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">{{ editing ? 'Save changes' : 'Add card' }}</button>
+                            {% if not editing %}
+                                <button type="submit" class="btn btn-outline-dark" name="add_another" value="1">Add &amp; add another</button>
+                            {% endif %}
+                            <a class="btn btn-outline-secondary" href="{{ path('binder', {id: binder.id}) }}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
